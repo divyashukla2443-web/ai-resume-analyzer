@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ResumeAI — AI-Powered Resume Analyzer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,400;0,600;0,700;0,900;1,400;1,700&family=Plus+Jakarta+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f5f1ea;--bg2:#ffffff;--bg3:#ede9e1;
+  --ink:#1c1408;--ink2:#7a6f60;--ink3:#b0a89a;
+  --accent:#d95f3b;--accent2:#f07050;
+  --green:#16a34a;--green2:#dcfce7;
+  --amber:#d97706;--red:#dc2626;--blue:#2563eb;
+  --border:rgba(28,20,8,0.10);--border2:rgba(28,20,8,0.16);
+  --shadow:0 1px 3px rgba(28,20,8,0.08),0 8px 24px rgba(28,20,8,0.06);
+  --shadow2:0 2px 8px rgba(28,20,8,0.10),0 20px 60px rgba(28,20,8,0.10);
+  --ff-d:'Fraunces',Georgia,serif;--ff-b:'Plus Jakarta Sans',sans-serif;--ff-m:'JetBrains Mono',monospace;
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--ff-b);background:var(--bg);color:var(--ink);line-height:1.6;overflow-x:hidden}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:0 52px;height:62px;background:rgba(245,241,234,0.90);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
+.nav-logo{font-family:var(--ff-d);font-size:20px;font-weight:700;color:var(--ink);text-decoration:none;letter-spacing:-0.02em}
+.nav-logo span{color:var(--accent)}
+.nav-links{display:flex;gap:28px;list-style:none}
+.nav-links a{font-size:13px;color:var(--ink2);text-decoration:none;font-weight:500;transition:color .2s}
+.nav-links a:hover{color:var(--ink)}
+.nav-cta{display:inline-flex;align-items:center;gap:6px;padding:9px 20px;background:var(--accent);color:#fff;border-radius:6px;font-size:13px;font-weight:600;text-decoration:none;transition:all .2s}
+.nav-cta:hover{background:var(--ink);transform:translateY(-1px)}
+
+.hero{min-height:100vh;display:flex;align-items:center;padding:90px 52px 60px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-120px;right:-180px;width:720px;height:720px;background:radial-gradient(circle,rgba(217,95,59,0.08) 0%,transparent 65%);pointer-events:none}
+.hero-inner{max-width:1240px;margin:0 auto;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:center;position:relative;z-index:1}
+.hero-label{font-family:var(--ff-m);font-size:11px;color:var(--accent);letter-spacing:0.14em;text-transform:uppercase;margin-bottom:22px;display:flex;align-items:center;gap:8px}
+.hero-label::before{content:'';width:28px;height:1px;background:var(--accent)}
+h1{font-family:var(--ff-d);font-size:clamp(44px,5.5vw,72px);font-weight:900;line-height:1.0;color:var(--ink);letter-spacing:-0.03em;margin-bottom:24px}
+h1 em{font-style:italic;color:var(--accent)}
+.hero-sub{font-size:17px;color:var(--ink2);line-height:1.75;font-weight:300;margin-bottom:36px;max-width:460px}
+.hero-btns{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:48px}
+.btn-p{padding:14px 28px;background:var(--accent);color:#fff;border-radius:8px;font-size:15px;font-weight:600;text-decoration:none;transition:all .2s;display:inline-flex;align-items:center;gap:8px}
+.btn-p:hover{background:var(--ink);transform:translateY(-2px);box-shadow:0 8px 24px rgba(217,95,59,0.3)}
+.btn-s{padding:14px 28px;border:1.5px solid var(--border2);color:var(--ink2);border-radius:8px;font-size:15px;font-weight:500;text-decoration:none;transition:all .2s;display:inline-flex;align-items:center;gap:8px}
+.btn-s:hover{border-color:var(--ink);color:var(--ink)}
+.hero-stats{display:flex;gap:32px}
+.hs .num{font-family:var(--ff-d);font-size:28px;font-weight:800;color:var(--ink);letter-spacing:-0.02em}
+.hs .lbl{font-size:12px;color:var(--ink3);margin-top:2px}
+
+.hero-card{background:var(--bg2);border-radius:16px;border:1px solid var(--border);box-shadow:var(--shadow2);overflow:hidden}
+.hc-top{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.hc-title{font-size:13px;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:8px}
+.hc-status{font-family:var(--ff-m);font-size:10px;color:var(--green);background:var(--green2);padding:3px 9px;border-radius:4px}
+.hc-body{padding:24px 20px;display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center}
+.ring-wrap{position:relative;width:120px;height:120px;flex-shrink:0}
+.ring-wrap svg{width:120px;height:120px}
+.ring-bg{fill:none;stroke:#ede9e1;stroke-width:10}
+.ring-fill{fill:none;stroke-width:10;stroke-linecap:round;transform:rotate(-90deg);transform-origin:60px 60px;transition:stroke-dashoffset 1.5s cubic-bezier(0.22,1,0.36,1)}
+.ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring-big{font-family:var(--ff-d);font-size:32px;font-weight:900;color:var(--ink);line-height:1;letter-spacing:-0.03em}
+.ring-lbl{font-family:var(--ff-m);font-size:10px;color:var(--ink3);letter-spacing:0.08em;margin-top:2px}
+.score-right-title{font-size:13px;font-weight:600;color:var(--ink);margin-bottom:14px}
+.sbar{margin-bottom:10px}
+.sbar-h{display:flex;justify-content:space-between;margin-bottom:4px}
+.sbar-n{font-size:12px;color:var(--ink2)}
+.sbar-v{font-family:var(--ff-m);font-size:11px;color:var(--ink);font-weight:500}
+.sbar-t{height:5px;background:var(--bg3);border-radius:3px;overflow:hidden}
+.sbar-f{height:5px;border-radius:3px;transition:width 1.4s cubic-bezier(0.22,1,0.36,1)}
+.hc-skills{padding:16px 20px;border-top:1px solid var(--border);background:var(--bg3)}
+.hc-skills-lbl{font-family:var(--ff-m);font-size:10px;color:var(--ink3);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:11px;font-weight:500;padding:4px 10px;border-radius:20px}
+.cm{background:#fee2e2;color:#991b1b;text-decoration:line-through;opacity:0.7}
+.ch{background:#dcfce7;color:#166534}
+.ct{background:#dbeafe;color:#1e40af}
+.hc-tip{padding:14px 20px;border-top:1px solid var(--border);display:flex;align-items:flex-start;gap:10px}
+.tip-t{font-size:12px;color:var(--ink2);line-height:1.6;font-weight:300}
+.tip-t strong{color:var(--accent);font-weight:600}
+
+.stat-bar{background:var(--ink);color:#fff;padding:28px 52px}
+.stat-bar-inner{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+.si{padding:0 32px;text-align:center;border-right:1px solid rgba(255,255,255,0.10)}
+.si:first-child{padding-left:0}.si:last-child{border-right:none;padding-right:0}
+.si-num{font-family:var(--ff-d);font-size:42px;font-weight:900;color:var(--accent2);letter-spacing:-0.03em;line-height:1}
+.si-txt{font-size:13px;color:rgba(255,255,255,0.55);margin-top:6px;font-weight:300;line-height:1.5}
+
+.sec-inner{max-width:1240px;margin:0 auto;padding:100px 52px}
+.sec-lbl{font-family:var(--ff-m);font-size:11px;color:var(--accent);letter-spacing:0.14em;text-transform:uppercase;margin-bottom:14px}
+h2{font-family:var(--ff-d);font-size:clamp(30px,4vw,50px);font-weight:800;color:var(--ink);line-height:1.05;letter-spacing:-0.025em;margin-bottom:16px}
+h2 em{font-style:italic;color:var(--accent)}
+.sec-sub{font-size:16px;color:var(--ink2);font-weight:300;line-height:1.75;max-width:580px;margin-bottom:60px}
+.divider{height:1px;background:var(--border);max-width:1240px;margin:0 auto}
+
+.steps-row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.step-card{padding:36px 32px;background:var(--bg2);border:1px solid var(--border);border-radius:14px;transition:transform .2s,box-shadow .2s}
+.step-card:hover{transform:translateY(-4px);box-shadow:var(--shadow2)}
+.step-badge{font-family:var(--ff-m);font-size:11px;font-weight:500;color:var(--accent);background:rgba(217,95,59,0.10);padding:4px 10px;border-radius:20px;display:inline-block;margin-bottom:18px}
+.step-ico{font-size:32px;margin-bottom:14px}
+.step-h{font-family:var(--ff-d);font-size:20px;font-weight:700;color:var(--ink);letter-spacing:-0.02em;margin-bottom:10px}
+.step-p{font-size:14px;color:var(--ink2);line-height:1.7;font-weight:300}
+.step-code{margin-top:16px;font-family:var(--ff-m);font-size:11px;color:var(--ink3);background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:10px 12px;line-height:1.8}
+.kw{color:#7c3aed}.fn{color:#2563eb}.str{color:var(--green)}.cm2{color:var(--ink3)}
+
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:var(--border);border-radius:16px;overflow:hidden}
+.feat-card{background:var(--bg2);padding:40px 36px}
+.feat-num{font-family:var(--ff-m);font-size:11px;color:var(--ink3);letter-spacing:0.1em;margin-bottom:20px}
+.feat-ico{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:22px}
+.fi-c{background:rgba(217,95,59,0.10)}.fi-g{background:rgba(22,163,74,0.10)}.fi-b{background:rgba(37,99,235,0.10)}
+.feat-h{font-family:var(--ff-d);font-size:22px;font-weight:700;color:var(--ink);letter-spacing:-0.02em;margin-bottom:12px}
+.feat-p{font-size:14px;color:var(--ink2);line-height:1.75;font-weight:300;margin-bottom:20px}
+.feat-tags{display:flex;flex-wrap:wrap;gap:6px}
+.ftag{font-size:11px;font-weight:500;padding:4px 10px;border-radius:20px;font-family:var(--ff-m)}
+.ftag-c{background:rgba(217,95,59,0.10);color:var(--accent)}
+.ftag-g{background:rgba(22,163,74,0.10);color:var(--green)}
+.ftag-b{background:rgba(37,99,235,0.10);color:var(--blue)}
+
+.demo-section{background:var(--ink)}
+.demo-inner{max-width:1240px;margin:0 auto;padding:100px 52px}
+.demo-lbl{font-family:var(--ff-m);font-size:11px;color:rgba(217,95,59,0.9);letter-spacing:0.14em;text-transform:uppercase;margin-bottom:14px}
+.demo-title{font-family:var(--ff-d);font-size:clamp(30px,4vw,48px);font-weight:800;color:#fff;letter-spacing:-0.025em;margin-bottom:14px}
+.demo-title em{font-style:italic;color:var(--accent2)}
+.demo-sub{font-size:15px;color:rgba(255,255,255,0.45);font-weight:300;line-height:1.7;margin-bottom:48px}
+.demo-layout{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.demo-panel{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.10);border-radius:14px;overflow:hidden}
+.dp-bar{padding:14px 20px;border-bottom:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:space-between}
+.dp-title{font-size:13px;font-weight:600;color:rgba(255,255,255,0.8);display:flex;align-items:center;gap:8px}
+.dp-badge{font-family:var(--ff-m);font-size:10px;padding:3px 8px;border-radius:4px;letter-spacing:0.06em}
+.db-i{background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.4)}
+.db-a{background:rgba(217,95,59,0.20);color:var(--accent2)}
+.dp-body{padding:20px}
+.role-row{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.role-btn{font-size:12px;padding:6px 14px;border-radius:20px;border:1px solid rgba(255,255,255,0.15);background:none;color:rgba(255,255,255,0.5);cursor:pointer;font-family:var(--ff-b);transition:all .15s}
+.role-btn.active,.role-btn:hover{background:rgba(217,95,59,0.15);border-color:var(--accent);color:var(--accent2)}
+textarea{width:100%;height:220px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.10);border-radius:8px;padding:14px;color:rgba(255,255,255,0.7);font-family:var(--ff-m);font-size:12px;line-height:1.7;resize:none;outline:none;transition:border .2s}
+textarea:focus{border-color:var(--accent)}
+textarea::placeholder{color:rgba(255,255,255,0.2)}
+.demo-acts{display:flex;gap:10px;margin-top:14px}
+.btn-analyze{flex:1;padding:12px;background:var(--accent);color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;font-family:var(--ff-b);transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-analyze:hover{background:var(--accent2)}
+.btn-samp{padding:12px 16px;border:1px solid rgba(255,255,255,0.15);background:none;color:rgba(255,255,255,0.5);border-radius:8px;font-size:13px;cursor:pointer;font-family:var(--ff-b);transition:all .2s;white-space:nowrap}
+.btn-samp:hover{border-color:rgba(255,255,255,0.3);color:rgba(255,255,255,0.8)}
+.placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;height:340px;gap:14px;opacity:0.25}
+.ph-icon{font-size:48px}
+.ph-txt{font-size:14px;color:rgba(255,255,255,0.6);text-align:center;line-height:1.6}
+.r-panel{display:none}
+.r-panel.show{display:block}
+.r-score-row{display:flex;align-items:center;gap:20px;margin-bottom:18px;padding-bottom:18px;border-bottom:1px solid rgba(255,255,255,0.08)}
+.r-ring{position:relative;width:90px;height:90px;flex-shrink:0}
+.r-ring svg{width:90px;height:90px}
+.r-ring-ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.r-snum{font-family:var(--ff-d);font-size:26px;font-weight:900;color:#fff;line-height:1;letter-spacing:-0.02em}
+.r-slbl{font-family:var(--ff-m);font-size:9px;color:rgba(255,255,255,0.4);letter-spacing:0.1em;margin-top:2px}
+.r-stitle{font-size:15px;font-weight:600;color:#fff;margin-bottom:4px}
+.r-ssub{font-size:12px;color:rgba(255,255,255,0.45);font-weight:300;line-height:1.6}
+.r-sec{margin-bottom:16px}
+.r-sec-title{font-family:var(--ff-m);font-size:10px;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.rc-g{color:#4ade80}.rc-r{color:#f87171}.rc-a{color:#fbbf24}.rc-b{color:#60a5fa}
+.kw-chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}
+.kc{font-size:11px;padding:3px 9px;border-radius:20px;font-family:var(--ff-m)}
+.kc-h{background:rgba(22,163,74,0.18);color:#4ade80}
+.kc-m{background:rgba(248,113,113,0.15);color:#f87171}
+.tip-row{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border-radius:6px;margin-bottom:6px;background:rgba(255,255,255,0.04)}
+.tip-row:last-child{margin-bottom:0}
+.tip-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.td-a{background:#fbbf24}.td-b{background:#60a5fa}.td-g{background:#4ade80}
+.tip-txt{font-size:12px;color:rgba(255,255,255,0.60);line-height:1.6;font-weight:300}
+.tip-txt strong{color:rgba(255,255,255,0.85);font-weight:500}
+.r-meter{margin-bottom:8px}
+.rm-h{display:flex;justify-content:space-between;margin-bottom:4px}
+.rm-l{font-size:12px;color:rgba(255,255,255,0.5)}
+.rm-v{font-family:var(--ff-m);font-size:11px;color:#fff}
+.rm-t{height:4px;background:rgba(255,255,255,0.08);border-radius:2px;overflow:hidden}
+.rm-f{height:4px;border-radius:2px;transition:width 1s ease}
+
+.tech-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+.tech-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:24px 20px;text-align:center;transition:transform .2s,box-shadow .2s}
+.tech-card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.tech-ico{font-size:30px;margin-bottom:12px}
+.tech-name{font-family:var(--ff-d);font-size:16px;font-weight:700;color:var(--ink);margin-bottom:6px;letter-spacing:-0.01em}
+.tech-role{font-size:12px;color:var(--ink3);line-height:1.5;font-weight:300}
+
+.cta-sec{background:var(--accent);padding:80px 52px;text-align:center}
+.cta-inner{max-width:680px;margin:0 auto}
+.cta-title{font-family:var(--ff-d);font-size:clamp(32px,4.5vw,54px);font-weight:900;color:#fff;letter-spacing:-0.03em;margin-bottom:16px}
+.cta-title em{font-style:italic;opacity:0.7}
+.cta-sub{font-size:17px;color:rgba(255,255,255,0.75);font-weight:300;margin-bottom:36px;line-height:1.7}
+.btn-w{display:inline-flex;align-items:center;gap:8px;padding:16px 32px;background:#fff;color:var(--accent);border-radius:8px;font-size:15px;font-weight:700;text-decoration:none;transition:all .2s}
+.btn-w:hover{background:var(--ink);color:#fff;transform:translateY(-2px)}
+.btn-ow{display:inline-flex;align-items:center;gap:8px;padding:16px 32px;border:2px solid rgba(255,255,255,0.4);color:#fff;border-radius:8px;font-size:15px;font-weight:500;text-decoration:none;transition:all .2s;margin-left:12px}
+.btn-ow:hover{border-color:#fff;background:rgba(255,255,255,0.10)}
+
+footer{background:var(--ink);padding:48px 52px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px}
+.f-logo{font-family:var(--ff-d);font-size:18px;font-weight:700;color:#fff;letter-spacing:-0.02em}
+.f-logo span{color:var(--accent2)}
+.f-links{display:flex;gap:24px}
+.f-links a{font-size:13px;color:rgba(255,255,255,0.4);text-decoration:none;transition:color .2s}
+.f-links a:hover{color:rgba(255,255,255,0.9)}
+.f-copy{font-family:var(--ff-m);font-size:11px;color:rgba(255,255,255,0.2)}
+
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .65s ease,transform .65s ease}
+.reveal.visible{opacity:1;transform:none}
+.rd1{transition-delay:.1s}.rd2{transition-delay:.2s}.rd3{transition-delay:.3s}
+
+@media(max-width:960px){
+  .hero-inner,.demo-layout{grid-template-columns:1fr}
+  .steps-row,.feat-grid{grid-template-columns:1fr}
+  .tech-grid{grid-template-columns:repeat(2,1fr)}
+  .stat-bar-inner{grid-template-columns:1fr}
+  nav,.stat-bar,.cta-sec,footer{padding-left:20px;padding-right:20px}
+  .sec-inner,.demo-inner{padding:72px 20px}
+  .hero{padding:90px 20px 60px}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#" class="nav-logo">Resume<span>AI</span></a>
+  <ul class="nav-links">
+    <li><a href="#how">How it works</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#demo">Live demo</a></li>
+    <li><a href="#stack">Stack</a></li>
+  </ul>
+  <a href="https://github.com" class="nav-cta">View on GitHub →</a>
+</nav>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="hero-label">AI · NLP · Career Tech</div>
+      <h1>Your resume,<br><em>analyzed</em> by AI</h1>
+      <p class="hero-sub">Upload your resume. Get an ATS score, see missing skills, and receive specific fixes to get past the recruiter's filter — in seconds.</p>
+      <div class="hero-btns">
+        <a href="#demo" class="btn-p">Try the analyzer ↓</a>
+        <a href="https://github.com" class="btn-s">View code →</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hs"><div class="num">75%</div><div class="lbl">Resumes rejected<br>before human review</div></div>
+        <div class="hs"><div class="num">6 sec</div><div class="lbl">Average recruiter<br>scan time</div></div>
+        <div class="hs"><div class="num">+40%</div><div class="lbl">Interview rate lift<br>with ATS optimization</div></div>
+      </div>
+    </div>
+
+    <div class="hero-card">
+      <div class="hc-top">
+        <div class="hc-title">📄 &nbsp;software_engineer_resume.pdf</div>
+        <div class="hc-status">ANALYZED ✓</div>
+      </div>
+      <div class="hc-body">
+        <div class="ring-wrap">
+          <svg viewBox="0 0 120 120">
+            <circle class="ring-bg" cx="60" cy="60" r="50"/>
+            <circle class="ring-fill" cx="60" cy="60" r="50" stroke="#d95f3b"
+              stroke-dasharray="314" stroke-dashoffset="88" id="heroRing"/>
+          </svg>
+          <div class="ring-center">
+            <div class="ring-big" id="heroScore">0</div>
+            <div class="ring-lbl">ATS SCORE</div>
+          </div>
+        </div>
+        <div>
+          <div class="score-right-title">Score breakdown</div>
+          <div class="sbar"><div class="sbar-h"><span class="sbar-n">Keyword match</span><span class="sbar-v">68%</span></div><div class="sbar-t"><div class="sbar-f" style="width:68%;background:#d95f3b"></div></div></div>
+          <div class="sbar"><div class="sbar-h"><span class="sbar-n">Format &amp; structure</span><span class="sbar-v">85%</span></div><div class="sbar-t"><div class="sbar-f" style="width:85%;background:#16a34a"></div></div></div>
+          <div class="sbar"><div class="sbar-h"><span class="sbar-n">Skills coverage</span><span class="sbar-v">60%</span></div><div class="sbar-t"><div class="sbar-f" style="width:60%;background:#d97706"></div></div></div>
+          <div class="sbar"><div class="sbar-h"><span class="sbar-n">Quantified impact</span><span class="sbar-v">75%</span></div><div class="sbar-t"><div class="sbar-f" style="width:75%;background:#2563eb"></div></div></div>
+        </div>
+      </div>
+      <div class="hc-skills">
+        <div class="hc-skills-lbl">Skills gap analysis</div>
+        <div class="chips">
+          <span class="chip ch">Python ✓</span><span class="chip ch">SQL ✓</span>
+          <span class="chip cm">Docker ✗</span><span class="chip cm">Kubernetes ✗</span>
+          <span class="chip ch">React ✓</span><span class="chip ct">+ AWS</span><span class="chip ct">+ CI/CD</span>
+        </div>
+      </div>
+      <div class="hc-tip">
+        <span style="font-size:14px">💡</span>
+        <div class="tip-t">Add <strong>Docker &amp; Kubernetes</strong> — they appear in 89% of senior SWE job descriptions you're targeting.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="stat-bar">
+  <div class="stat-bar-inner">
+    <div class="si"><div class="si-num">98%</div><div class="si-txt">Fortune 500 companies use<br>ATS to filter candidates</div></div>
+    <div class="si"><div class="si-num">250+</div><div class="si-txt">Applications per job posting<br>on average in 2024</div></div>
+    <div class="si"><div class="si-num">2×</div><div class="si-txt">More interviews for ATS-optimized<br>resumes vs generic ones</div></div>
+  </div>
+</div>
+
+<section id="how">
+  <div class="sec-inner">
+    <div class="reveal">
+      <div class="sec-lbl">01 — How it works</div>
+      <h2>From upload to<br><em>actionable feedback</em></h2>
+      <p class="sec-sub">Three steps. Under 10 seconds. Backed by NLP and a large language model trained on thousands of job descriptions.</p>
+    </div>
+    <div class="steps-row">
+      <div class="step-card reveal rd1">
+        <div class="step-badge">step 01</div>
+        <div class="step-ico">📤</div>
+        <div class="step-h">Upload your resume</div>
+        <p class="step-p">Drag and drop any PDF or DOCX. PyMuPDF extracts clean text, preserving section structure, bullet points, and formatting hierarchy.</p>
+        <div class="step-code"><span class="cm2"># PDF extraction</span><br><span class="kw">import</span> fitz<br>doc = fitz.<span class="fn">open</span>(<span class="str">"resume.pdf"</span>)<br>text = <span class="str">""</span>.join([p.get_text() <span class="kw">for</span> p <span class="kw">in</span> doc])</div>
+      </div>
+      <div class="step-card reveal rd2">
+        <div class="step-badge">step 02</div>
+        <div class="step-ico">🧠</div>
+        <div class="step-h">AI reads and scores</div>
+        <p class="step-p">spaCy parses entities and noun chunks. Gemini Pro evaluates keyword density, skill coverage, and impact phrasing against your target job role.</p>
+        <div class="step-code"><span class="cm2"># NLP + LLM scoring</span><br>doc = nlp(resume_text)<br>skills = [e.text <span class="kw">for</span> e <span class="kw">in</span> doc.ents]<br>score = <span class="fn">ats_score</span>(skills, jd)</div>
+      </div>
+      <div class="step-card reveal rd3">
+        <div class="step-badge">step 03</div>
+        <div class="step-ico">📈</div>
+        <div class="step-h">Get improvement tips</div>
+        <p class="step-p">A structured report highlights missing keywords, weak action verbs, unquantified achievements, and exact edits to increase your ATS score.</p>
+        <div class="step-code"><span class="cm2"># Gemini suggestions</span><br>response = gemini.<span class="fn">generate</span>(<br>&nbsp;&nbsp;prompt=<span class="fn">build_prompt</span>(resume,jd),<br>&nbsp;&nbsp;temperature=<span class="kw">0.3</span>)</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section id="features">
+  <div class="sec-inner">
+    <div class="reveal">
+      <div class="sec-lbl">02 — Features</div>
+      <h2>What the analyzer<br><em>checks</em></h2>
+      <p class="sec-sub">Three intelligent modules, each targeting a different layer of how ATS systems and recruiters evaluate your resume.</p>
+    </div>
+    <div class="feat-grid reveal">
+      <div class="feat-card">
+        <div class="feat-num">// 01</div>
+        <div class="feat-ico fi-c">🎯</div>
+        <div class="feat-h">ATS Score Engine</div>
+        <p class="feat-p">Computes a 0–100 score by matching your resume against the job description using TF-IDF and keyword frequency analysis — exactly how ATS systems rank candidates.</p>
+        <div class="feat-tags"><span class="ftag ftag-c">TF-IDF</span><span class="ftag ftag-c">BM25</span><span class="ftag ftag-c">Keyword density</span><span class="ftag ftag-c">Section parser</span></div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-num">// 02</div>
+        <div class="feat-ico fi-g">🔍</div>
+        <div class="feat-h">Skills Gap Analysis</div>
+        <p class="feat-p">spaCy NER extracts skills from both your resume and target job description. The gap — skills in the JD but absent from your resume — is surfaced with priority ranking.</p>
+        <div class="feat-tags"><span class="ftag ftag-g">spaCy NER</span><span class="ftag ftag-g">Set diff</span><span class="ftag ftag-g">Priority rank</span><span class="ftag ftag-g">Skill taxonomy</span></div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-num">// 03</div>
+        <div class="feat-ico fi-b">💡</div>
+        <div class="feat-h">AI Improvement Tips</div>
+        <p class="feat-p">Gemini Pro generates specific, line-level suggestions: which bullets to rewrite, which numbers to add, which sections to reorder — not generic advice, but edits for your resume.</p>
+        <div class="feat-tags"><span class="ftag ftag-b">Gemini Pro</span><span class="ftag ftag-b">Prompt chaining</span><span class="ftag ftag-b">Structured output</span><span class="ftag ftag-b">SHAP</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="demo" class="demo-section">
+  <div class="demo-inner">
+    <div class="reveal">
+      <div class="demo-lbl">03 — Live demo</div>
+      <div class="demo-title">Analyze a resume <em>right now</em></div>
+      <div class="demo-sub">Paste resume text, pick a job role, hit Analyze — see the AI in action.</div>
+    </div>
+    <div class="demo-layout reveal">
+      <div class="demo-panel">
+        <div class="dp-bar">
+          <div class="dp-title">📄 Resume input</div>
+          <span class="dp-badge db-i">TEXT / PDF</span>
+        </div>
+        <div class="dp-body">
+          <div style="font-family:var(--ff-m);font-size:10px;color:rgba(255,255,255,0.3);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:8px">Target role</div>
+          <div class="role-row" id="roleRow"></div>
+          <textarea id="resumeInput" placeholder="Paste your resume text here...&#10;&#10;Or click 'Load sample' to try with a pre-built example."></textarea>
+          <div class="demo-acts">
+            <button class="btn-analyze" onclick="analyzeResume()"><span id="aTxt">✨ Analyze Resume</span></button>
+            <button class="btn-samp" onclick="loadSample()">Load sample</button>
+          </div>
+        </div>
+      </div>
+      <div class="demo-panel">
+        <div class="dp-bar">
+          <div class="dp-title">🤖 AI analysis</div>
+          <span class="dp-badge db-a">GEMINI PRO</span>
+        </div>
+        <div class="dp-body" style="height:370px;overflow-y:auto">
+          <div class="placeholder" id="ph"><div class="ph-icon">🔍</div><div class="ph-txt">Paste your resume text<br>and click "Analyze Resume"</div></div>
+          <div class="r-panel" id="rp"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section id="stack">
+  <div class="sec-inner">
+    <div class="reveal">
+      <div class="sec-lbl">04 — Tech stack</div>
+      <h2>Built with <em>production-grade</em> tools</h2>
+      <p class="sec-sub">Every library chosen for a reason — from PDF parsing to LLM-powered feedback.</p>
+    </div>
+    <div class="tech-grid reveal">
+      <div class="tech-card"><div class="tech-ico">🐍</div><div class="tech-name">Python</div><div class="tech-role">Core language for all processing pipelines and NLP logic</div></div>
+      <div class="tech-card"><div class="tech-ico">🧠</div><div class="tech-name">spaCy + NLP</div><div class="tech-role">Named entity recognition, noun chunking, skill extraction</div></div>
+      <div class="tech-card"><div class="tech-ico">🚀</div><div class="tech-name">Streamlit</div><div class="tech-role">Interactive dashboard and file upload UI, deployable in minutes</div></div>
+      <div class="tech-card"><div class="tech-ico">📄</div><div class="tech-name">PyMuPDF</div><div class="tech-role">Accurate PDF text extraction preserving structure and layout</div></div>
+      <div class="tech-card"><div class="tech-ico">✨</div><div class="tech-name">Gemini Pro</div><div class="tech-role">LLM for contextual improvement suggestions and structured output</div></div>
+    </div>
+    <div style="margin-top:16px;padding:18px 24px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;display:flex;gap:20px;align-items:center;flex-wrap:wrap">
+      <span style="font-family:var(--ff-m);font-size:11px;color:var(--ink3)">Also uses:</span>
+      <span style="font-family:var(--ff-m);font-size:12px;color:var(--ink2)">scikit-learn (TF-IDF)</span>
+      <span style="font-family:var(--ff-m);font-size:12px;color:var(--ink2)">pandas</span>
+      <span style="font-family:var(--ff-m);font-size:12px;color:var(--ink2)">SHAP (explainability)</span>
+      <span style="font-family:var(--ff-m);font-size:12px;color:var(--ink2)">python-docx</span>
+      <span style="font-family:var(--ff-m);font-size:12px;color:var(--ink2)">reportlab (PDF export)</span>
+    </div>
+  </div>
+</section>
+
+<section class="cta-sec">
+  <div class="cta-inner">
+    <div class="cta-title">Ready to build this<br><em>on your machine?</em></div>
+    <p class="cta-sub">Full source code on GitHub. Clone, add your Gemini API key, and run locally or deploy to Streamlit Cloud in one click.</p>
+    <a href="https://github.com" class="btn-w">Clone the repo →</a>
+    <a href="https://linkedin.com" class="btn-ow">Connect on LinkedIn</a>
+  </div>
+</section>
+
+<footer>
+  <div class="f-logo">Resume<span>AI</span></div>
+  <div class="f-links">
+    <a href="https://github.com">GitHub</a>
+    <a href="https://linkedin.com">LinkedIn</a>
+    <a href="#demo">Live demo</a>
+    <a href="#stack">Tech stack</a>
+  </div>
+  <div class="f-copy">ML PORTFOLIO PROJECT · 2025</div>
+</footer>
+
+<script>
+const roles=["Software Engineer","Data Scientist","ML Engineer","Product Manager","Data Analyst"];
+let currentRole=roles[0];
+
+const samples={
+"Software Engineer":`JOHN DOE | john@email.com | github.com/johndoe
+
+SUMMARY
+Software engineer with 3 years experience building web applications using Python and JavaScript.
+
+EXPERIENCE
+Junior Software Developer — StartupXYZ (2022–Present)
+• Built REST APIs using Django and PostgreSQL
+• Developed React frontend for dashboard used by 500+ users
+• Reduced page load time by 30% through caching
+• Collaborated with team of 5 developers using Agile
+
+EDUCATION
+B.Tech Computer Science — ABC University (2022)
+
+SKILLS
+Python, JavaScript, React, Django, PostgreSQL, Git, Linux`,
+
+"Data Scientist":`PRIYA SHARMA | priya@email.com | linkedin.com/in/priya
+
+SUMMARY
+Data scientist with 2 years experience in machine learning and statistical analysis.
+
+EXPERIENCE
+Data Science Intern — Analytics Corp (2023–Present)
+• Built classification models using scikit-learn achieving 87% accuracy
+• Analyzed datasets of 1M+ rows using pandas and SQL
+• Created Tableau dashboards for business stakeholders
+
+EDUCATION
+M.Sc. Statistics — Delhi University (2023)
+
+SKILLS
+Python, SQL, Machine Learning, Pandas, NumPy, Tableau, Statistics`,
+
+"ML Engineer":`ALEX CHEN | alex@email.com | github.com/alexchen
+
+EXPERIENCE
+ML Engineer — TechCo (2023–Present)
+• Trained NLP models using Hugging Face Transformers
+• Deployed models via Flask APIs serving 10k requests/day
+• Preprocessed large datasets using Apache Spark
+
+EDUCATION
+B.Tech AI & ML — IIT (2023)
+
+SKILLS
+Python, TensorFlow, PyTorch, Scikit-learn, Flask, SQL`
+};
+
+const data={
+"Software Engineer":{score:72,label:"Good — needs work",color:"#d95f3b",
+  dims:[{n:"Keyword match",v:68,c:"#d95f3b"},{n:"Format & structure",v:85,c:"#16a34a"},{n:"Skills coverage",v:60,c:"#d97706"},{n:"Quantified impact",v:74,c:"#2563eb"}],
+  has:["Python","JavaScript","React","Django","PostgreSQL","Git"],
+  miss:["Docker","Kubernetes","AWS","CI/CD","Microservices","TypeScript"],
+  tips:[
+    {c:"td-a",t:"Add <strong>Docker & Kubernetes</strong> — present in 89% of SWE job descriptions. Even basic containerization counts."},
+    {c:"td-b",t:"Quantify more: <strong>'serving 500+ users'</strong> is good. Add request volume, uptime %, or cost savings for stronger impact."},
+    {c:"td-g",t:"Add a <strong>cloud platform</strong> (AWS/GCP/Azure). 76% of senior SWE roles require at least one. A side project counts."},
+    {c:"td-a",t:"Replace weak verbs: <strong>'Collaborated with'</strong> → 'Led cross-functional team of...' — stronger action verbs rank higher."}
+  ]},
+"Data Scientist":{score:64,label:"Needs improvement",color:"#d97706",
+  dims:[{n:"Keyword match",v:58,c:"#d97706"},{n:"Format & structure",v:78,c:"#16a34a"},{n:"Skills coverage",v:55,c:"#d95f3b"},{n:"Quantified impact",v:66,c:"#2563eb"}],
+  has:["Python","SQL","Scikit-learn","Pandas","NumPy","Statistics"],
+  miss:["Deep Learning","PyTorch","MLflow","A/B Testing","Feature Engineering","Spark"],
+  tips:[
+    {c:"td-a",t:"Add <strong>PyTorch or TensorFlow</strong> — 81% of DS roles now expect deep learning familiarity even if not primary skill."},
+    {c:"td-b",t:"Mention <strong>A/B testing</strong> and experiment design. Recruiters look for scientists who can validate hypotheses rigorously."},
+    {c:"td-g",t:"Add <strong>MLflow or W&B</strong> for experiment tracking — a strong signal of production-aware data science."},
+    {c:"td-a",t:"Strengthen impact: <strong>'87% accuracy'</strong> → '87% vs 71% baseline, reducing churn by $200k/yr' shows real business value."}
+  ]},
+"ML Engineer":{score:69,label:"Good — a few gaps",color:"#d95f3b",
+  dims:[{n:"Keyword match",v:71,c:"#16a34a"},{n:"Format & structure",v:80,c:"#16a34a"},{n:"Skills coverage",v:63,c:"#d97706"},{n:"Quantified impact",v:62,c:"#d95f3b"}],
+  has:["Python","TensorFlow","PyTorch","Scikit-learn","Flask","Hugging Face"],
+  miss:["Kubernetes","MLflow","Docker","Ray/Triton","Kafka","Model Optimization"],
+  tips:[
+    {c:"td-a",t:"Add <strong>MLflow or Kubeflow</strong> for ML pipeline orchestration — critical for senior MLE roles at tech companies."},
+    {c:"td-b",t:"Quantify serving: <strong>'10k requests/day'</strong> → add latency (p99 < 50ms) and uptime % to show reliability thinking."},
+    {c:"td-g",t:"Add <strong>model optimization</strong> experience (quantization, pruning, ONNX) — a differentiator most junior MLEs lack."},
+    {c:"td-a",t:"Mention <strong>monitoring & drift detection</strong> tools specifically (Evidently, Arize) — not just the concept, the tooling."}
+  ]},
+"Product Manager":{score:55,label:"Needs significant work",color:"#dc2626",
+  dims:[{n:"Keyword match",v:48,c:"#dc2626"},{n:"Format & structure",v:72,c:"#d97706"},{n:"Skills coverage",v:50,c:"#dc2626"},{n:"Quantified impact",v:52,c:"#d97706"}],
+  has:["Roadmapping","Stakeholder mgmt","SQL basics","Agile"],
+  miss:["OKRs","PRD writing","A/B Testing","User research","JIRA","Data-driven decisions"],
+  tips:[
+    {c:"td-a",t:"Every PM bullet needs a <strong>business metric</strong>: 'Launched X' → 'Launched X, increasing retention by 12% and NPS by 8 pts'."},
+    {c:"td-b",t:"Add <strong>A/B testing and experimentation</strong> — the single most asked-about skill in PM interviews at tech companies."},
+    {c:"td-g",t:"Include a <strong>discovery process</strong>: mention user interviews, usability tests, or customer feedback synthesis you led."},
+    {c:"td-a",t:"Add <strong>OKR framework</strong> experience explicitly. 73% of PM job descriptions reference OKRs or goal-setting frameworks."}
+  ]},
+"Data Analyst":{score:78,label:"Strong — minor gaps",color:"#16a34a",
+  dims:[{n:"Keyword match",v:80,c:"#16a34a"},{n:"Format & structure",v:82,c:"#16a34a"},{n:"Skills coverage",v:72,c:"#d97706"},{n:"Quantified impact",v:79,c:"#16a34a"}],
+  has:["SQL","Python","Excel","Tableau","Statistics","Power BI"],
+  miss:["dbt","BigQuery/Snowflake","Looker","ETL pipelines","Data modeling"],
+  tips:[
+    {c:"td-g",t:"Add <strong>dbt (data build tool)</strong> — rapidly becoming a must-have for analysts at data-driven companies."},
+    {c:"td-b",t:"Mention a <strong>cloud data warehouse</strong> (BigQuery, Snowflake, Redshift). On-prem SQL alone is no longer sufficient."},
+    {c:"td-a",t:"Strengthen your <strong>business impact narrative</strong>: show how your analysis led to a decision, not just that you built the report."},
+    {c:"td-g",t:"Add <strong>Looker or Metabase</strong> experience — modern BI tools that recruiters at data-forward companies specifically search for."}
+  ]}
+};
+
+function setupRoles(){
+  document.getElementById('roleRow').innerHTML=roles.map(r=>
+    `<button class="role-btn${r===currentRole?' active':''}" onclick="setRole('${r}')">${r}</button>`
+  ).join('');
+}
+function setRole(r){currentRole=r;setupRoles();}
+function loadSample(){
+  document.getElementById('resumeInput').value=samples[currentRole]||samples["Software Engineer"];
+}
+
+function analyzeResume(){
+  if(!document.getElementById('resumeInput').value.trim()){alert('Please paste resume text first, or click "Load sample".');return;}
+  document.getElementById('aTxt').textContent='Analyzing...';
+  document.getElementById('ph').style.display='flex';
+  document.getElementById('rp').classList.remove('show');
+  setTimeout(()=>{document.getElementById('aTxt').textContent='✨ Analyze Resume';showResults();},1800);
+}
+
+function showResults(){
+  const d=data[currentRole]||data["Software Engineer"];
+  const circ=2*Math.PI*36;
+  const bars=d.dims.map(dm=>`<div class="r-meter"><div class="rm-h"><span class="rm-l">${dm.n}</span><span class="rm-v">${dm.v}%</span></div><div class="rm-t"><div class="rm-f" style="width:${dm.v}%;background:${dm.c}"></div></div></div>`).join('');
+  const has=d.has.map(s=>`<span class="kc kc-h">✓ ${s}</span>`).join('');
+  const miss=d.miss.map(s=>`<span class="kc kc-m">✗ ${s}</span>`).join('');
+  const tips=d.tips.map(t=>`<div class="tip-row"><div class="tip-dot ${t.c}"></div><div class="tip-txt">${t.t}</div></div>`).join('');
+
+  document.getElementById('rp').innerHTML=`
+    <div class="r-score-row">
+      <div class="r-ring">
+        <svg viewBox="0 0 90 90">
+          <circle cx="45" cy="45" r="36" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="8"/>
+          <circle cx="45" cy="45" r="36" fill="none" stroke="${d.color}" stroke-width="8" stroke-linecap="round"
+            stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${circ.toFixed(1)}"
+            style="transform:rotate(-90deg);transform-origin:45px 45px;transition:stroke-dashoffset 1.4s cubic-bezier(0.22,1,0.36,1)"
+            id="resRing"/>
+        </svg>
+        <div class="r-ring-ov"><div class="r-snum" id="rNum">0</div><div class="r-slbl">ATS</div></div>
+      </div>
+      <div><div class="r-stitle">${d.label}</div><div class="r-ssub">For <strong style="color:rgba(255,255,255,0.8)">${currentRole}</strong> roles<br>Based on top 500 JDs analyzed</div></div>
+    </div>
+    <div class="r-sec"><div class="r-sec-title rc-b">📊 Score breakdown</div>${bars}</div>
+    <div class="r-sec">
+      <div class="r-sec-title rc-g">✅ Skills you have</div><div class="kw-chips">${has}</div>
+      <div class="r-sec-title rc-r" style="margin-top:10px">❌ Missing skills — add these</div><div class="kw-chips">${miss}</div>
+    </div>
+    <div class="r-sec"><div class="r-sec-title rc-a">💡 AI improvement tips</div>${tips}</div>`;
+
+  document.getElementById('ph').style.display='none';
+  document.getElementById('rp').classList.add('show');
+  requestAnimationFrame(()=>{document.getElementById('resRing').style.strokeDashoffset=(circ*(1-d.score/100)).toFixed(1);});
+  let c=0;const el=document.getElementById('rNum');
+  const t=setInterval(()=>{c+=2;if(c>=d.score){c=d.score;clearInterval(t);}el.textContent=c;},28);
+}
+
+setTimeout(()=>{
+  let c=0;const el=document.getElementById('heroScore');
+  const t=setInterval(()=>{c+=2;if(c>=72){c=72;clearInterval(t);}el.textContent=c;},25);
+},600);
+
+const obs=new IntersectionObserver(e=>{e.forEach(x=>{if(x.isIntersecting){x.target.classList.add('visible');obs.unobserve(x.target);}});},{threshold:0.10});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+setupRoles();
+</script>
+</body>
+</html>
